@@ -33,6 +33,18 @@ app.use("*", async (c, next) => {
   return next();
 });
 
+// InntagPlace: www.inntag.com.br/place (e variações) leva à página de baixar o app
+// nas lojas. O app em si mora em app.inntag.com.br/place; a divulgação é /baixar/place.
+// 302 porque o destino pode mudar. O mesmo vale em public/_redirects (navegação do
+// navegador, que o SPA serviria sem passar aqui) e numa rota do React (outras grafias).
+const DESTINO_DO_PLACE = "https://app.inntag.com.br/baixar/place";
+const CAMINHOS_DO_PLACE = new Set(["/place", "/inntagplace", "/inntag-place"]);
+app.use("*", async (c, next) => {
+  const caminho = new URL(c.req.url).pathname.toLowerCase().replace(/\/+$/, "");
+  if (CAMINHOS_DO_PLACE.has(caminho)) return c.redirect(DESTINO_DO_PLACE, 302);
+  return next();
+});
+
 // Simple token generator
 function generateToken(): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';

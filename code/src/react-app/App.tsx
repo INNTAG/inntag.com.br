@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { LanguageProvider } from "@/react-app/contexts/LanguageContext";
 import WhatsAppButton from "@/react-app/components/WhatsAppButton";
 import CookieConsent from "@/react-app/components/CookieConsent";
@@ -14,6 +14,11 @@ const ServicosPage = lazy(() => import("@/react-app/pages/Servicos"));
    "/servicos/:slug" — senão o slug genérico a engole. */
 const ServicosBESSPage = lazy(() => import("@/react-app/pages/ServicosBESS"));
 const NotFoundPage = lazy(() => import("@/react-app/pages/NotFound"));
+
+function IrParaOPlace() {
+  useEffect(() => { window.location.replace("https://app.inntag.com.br/baixar/place"); }, []);
+  return null;
+}
 const MaquinasPage = lazy(() => import("@/react-app/pages/Maquinas"));
 const ClientesPage = lazy(() => import("@/react-app/pages/Clientes"));
 const PortfolioPage = lazy(() => import("@/react-app/pages/Portfolio"));
@@ -110,6 +115,13 @@ function AppContent() {
           <Route path="/config/projeto/:projectId" element={<ProjetoFullScreen />} />
           <Route path="/config/painel/:panelId" element={<PainelDetail />} />
           <Route path="/config/servico/:serviceId" element={<ServicoDetail />} />
+
+          {/* InntagPlace: a divulgação do app fica em app.inntag.com.br/baixar/place.
+              O _redirects e o worker já mandam para lá; isto pega qualquer outra grafia
+              que chegue ao SPA, em vez de mostrar o 404. */}
+          {["/place", "/inntagplace", "/inntag-place"].map((p) => (
+            <Route key={p} path={p} element={<IrParaOPlace />} />
+          ))}
 
           {/* 404 institucional */}
           <Route path="*" element={<NotFoundPage />} />
